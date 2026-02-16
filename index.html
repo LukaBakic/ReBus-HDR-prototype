@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ReBus 4K | Quantum HDR Display</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-1: #050816;
+      --bg-2: #071b33;
+      --accent-1: #4fd5ff;
+      --accent-2: #b26dff;
+      --accent-3: #4bffb5;
+      --text-main: #f5f7ff;
+      --text-soft: #a7b0c8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #101633 0, #02030a 55%, #000 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Animated HDR bubble background */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: -2;
+      background: radial-gradient(circle at 10% 0%, #1b2a5a 0, #02030a 55%, #000 100%);
+    }
+
+    .bg-gradient {
+      position: absolute;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(79, 213, 255, 0.35), transparent 55%),
+        radial-gradient(circle at 80% 10%, rgba(178, 109, 255, 0.35), transparent 55%),
+        radial-gradient(circle at 20% 80%, rgba(75, 255, 181, 0.3), transparent 55%);
+      filter: blur(40px);
+      animation: drift 26s ease-in-out infinite alternate;
+      opacity: 0.9;
+    }
+
+    @keyframes drift {
+      0% {
+        transform: translate3d(-4%, 2%, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(4%, -3%, 0) scale(1.05);
+      }
+      100% {
+        transform: translate3d(-2%, 4%, 0) scale(1.02);
+      }
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.9), transparent 55%),
+        radial-gradient(circle at 70% 80%, rgba(79, 213, 255, 0.4), transparent 60%),
+        radial-gradient(circle at 20% 80%, rgba(178, 109, 255, 0.45), transparent 60%);
+      box-shadow:
+        0 0 40px rgba(79, 213, 255, 0.35),
+        0 0 80px rgba(178, 109, 255, 0.25);
+      mix-blend-mode: screen;
+      opacity: 0.75;
+      filter: saturate(1.3);
+      animation: floatUp linear infinite;
+    }
+
+    .bubble::after {
+      content: "";
+      position: absolute;
+      inset: 18%;
+      border-radius: inherit;
+      background:
+        radial-gradient(circle at 50% 90%, rgba(0, 0, 0, 0.55), transparent 70%),
+        radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.4), transparent 55%);
+      mix-blend-mode: soft-light;
+      opacity: 0.9;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      100% {
+        transform: translate3d(0, -140vh, 0) scale(1.05);
+      }
+    }
+
+    /* Content layout */
+    .page {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 32px clamp(20px, 4vw, 48px);
+      z-index: 1;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    .logo-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      background: conic-gradient(
+        from 180deg,
+        #4fd5ff,
+        #b26dff,
+        #4bffb5,
+        #4fd5ff
+      );
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-mark::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: inherit;
+      background: radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.9), transparent 55%),
+                  radial-gradient(circle at 80% 90%, rgba(0, 0, 0, 0.7), transparent 70%);
+      mix-blend-mode: screen;
+    }
+
+    nav {
+      display: flex;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    nav a {
+      text-decoration: none;
+      color: inherit;
+      opacity: 0.85;
+    }
+
+    nav a:hover {
+      opacity: 1;
+      color: var(--text-main);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: clamp(32px, 6vw, 64px);
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: 20px;
+      }
+    }
+
+    .hero-kicker {
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-1);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(40px, 5vw, 56px);
+      line-height: 1.05;
+      margin-bottom: 18px;
+    }
+
+    .hero-sub {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-soft);
+      max-width: 460px;
+      margin-bottom: 26px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.12), transparent 55%);
+      backdrop-filter: blur(12px);
+      color: var(--text-soft);
+    }
+
+    .badge--accent {
+      border-color: rgba(79, 213, 255, 0.7);
+      color: var(--accent-1);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(3, 6, 20, 0.7);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(14px);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(120deg, #4fd5ff, #b26dff);
+      border-color: transparent;
+      color: #050816;
+      font-weight: 600;
+    }
+
+    .btn-primary span {
+      opacity: 0.9;
+    }
+
+    .btn-outline {
+      color: var(--text-soft);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px rgba(79, 213, 255, 0.35);
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 18px;
+      margin-top: 18px;
+      font-size: 11px;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .hero-meta span {
+      opacity: 0.9;
+    }
+
+    .hero-meta strong {
+      color: var(--accent-2);
+      font-weight: 500;
+    }
+
+    .panel {
+      border-radius: 26px;
+      padding: 20px;
+      background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.12), transparent 55%);
+      background-color: rgba(3, 6, 20, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      box-shadow:
+        0 0 40px rgba(0, 0, 0, 0.8),
+        0 0 60px rgba(79, 213, 255, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-soft);
+      margin-bottom: 10px;
+    }
+
+    .panel-main {
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-bottom: 18px;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .panel-item-label {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      margin-bottom: 4px;
+    }
+
+    .panel-item-value {
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .panel-orbit {
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(79, 213, 255, 0.25), transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(178, 109, 255, 0.25), transparent 60%);
+      opacity: 0.7;
+      mix-blend-mode: screen;
+      animation: orbit 26s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes orbit {
+      0% {
+        transform: rotate(0deg) scale(1);
+      }
+      100% {
+        transform: rotate(360deg) scale(1.02);
+      }
+    }
+
+    footer {
+      margin-top: 40px;
+      font-size: 11px;
+      color: var(--text-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      opacity: 0.8;
+    }
+
+    @media (max-width: 700px) {
+      footer {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer">
+    <div class="bg-gradient"></div>
+    <!-- Bubbles are injected by JS -->
+  </div>
+
+  <div class="page">
+    <header>
+      <div class="logo">
+        <div class="logo-mark"></div>
+        <span>ReBus 4K</span>
+      </div>
+      <nav>
+        <a href="#hdr">HDR Engine</a>
+        <a href="#color">Color Volume</a>
+        <a href="#specs">Specs</a>
+      </nav>
+    </header>
+
+    <main>
+      <section>
+        <div class="hero-kicker">Fusion‑grade 4K HDR</div>
+        <h1>ReBus 4K<br />Cinematic HDR, Always On.</h1>
+        <p class="hero-sub">
+          A 4K panel tuned like a mastering monitor—deep blacks, specular highlights, and color volume that holds under real‑world light.
+        </p>
+
+        <div class="hero-badges">
+          <div class="badge badge--accent">Quantum HDR Engine</div>
+          <div class="badge">1,500 nits peak highlight</div>
+          <div class="badge">98% DCI‑P3 coverage</div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#specs">
+            <span>View 4K spec sheet</span>
+          </a>
+          <a class="btn btn-outline" href="#hdr">
+            Live HDR demo loop
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <span><strong>ReBus</strong> Display Architecture</span>
+          <span>HDR‑first | 4K | 120 Hz</span>
+        </div>
+      </section>
+
+      <aside>
+        <div class="panel" id="hdr">
+          <div class="panel-orbit"></div>
+          <div class="panel-title">HDR Signal Path</div>
+          <div class="panel-main">Tone‑mapped for real scenes.</div>
+          <div class="panel-sub">
+            Dynamic metadata, per‑scene tone mapping, and highlight protection keep detail in both neon and shadow.
+          </div>
+          <div class="panel-grid">
+            <div>
+              <div class="panel-item-label">Peak highlight</div>
+              <div class="panel-item-value">Up to 1,500 nits</div>
+            </div>
+            <div>
+              <div class="panel-item-label">Black floor</div>
+              <div class="panel-item-value">Sub‑0.02 nits</div>
+            </div>
+            <div>
+              <div class="panel-item-label">Color volume</div>
+              <div class="panel-item-value">98% DCI‑P3, 10‑bit</div>
+            </div>
+            <div>
+              <div class="panel-item-label">Latency</div>
+              <div class="panel-item-value">&lt; 8 ms @ 4K120</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer id="specs">
+      <span>ReBus 4K — HDR‑first 4K display architecture.</span>
+      <span>Prototype UI · GitHub demo build.</span>
+    </footer>
+  </div>
+
+  <script>
+    // Simple procedural bubbles for non-static HDR-ish background
+    const bgLayer = document.querySelector(".bg-layer");
+    const bubbleCount = 14;
+
+    function createBubble(i) {
+      const b = document.createElement("div");
+      b.className = "bubble";
+
+      const size = 140 + Math.random() * 220;
+      const left = Math.random() * 100;
+      const delay = -Math.random() * 30;
+      const duration = 26 + Math.random() * 24;
+
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.style.left = left + "vw";
+      b.style.bottom = (-40 - Math.random() * 60) + "vh";
+      b.style.animationDuration = duration + "s";
+      b.style.animationDelay = delay + "s";
+
+      // Slight hue variation
+      const hueShift = Math.random() * 40 - 20;
+      b.style.filter += ` hue-rotate(${hueShift}deg)`;
+
+      bgLayer.appendChild(b);
+    }
+
+    for (let i = 0; i < bubbleCount; i++) {
+      createBubble(i);
+    }
+
+    // Optional: parallax on mouse move
+    document.addEventListener("pointermove", (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 10;
+      const y = (e.clientY / window.innerHeight - 0.5) * 10;
+      bgLayer.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    });
+  </script>
+</body>
+</html>
